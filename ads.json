@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "rotationSeconds": 15,
+  "banners": [
+    {
+      "badge": "Реклама",
+      "title": "Выгодный обмен валют",
+      "subtitle": "Актуальные курсы без скрытых комиссий",
+      "link": "https://sashadooh.tilda.ws/linkinbio",
+      "icon": "💱"
+    }
+  ]
+}

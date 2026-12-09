@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SD Exchange" />
+  <title>SASHADOOH Exchange</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #121826;
+      --surface-hover: #192236;
+      --surface-active: #1e293b;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.16);
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --banner-bg: linear-gradient(135deg, #162032 0%, #1d2b44 100%);
+      --banner-border: rgba(245, 158, 11, 0.35);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --surface-active: #e2e8f0;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.12);
+      --banner-bg: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      --banner-border: rgba(217, 119, 6, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(12px + var(--safe-top));
+      padding-bottom: calc(20px + var(--safe-bottom));
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    body.has-admob .app-shell {
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    /* Шапка приложения */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 12px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: #4d6336;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+    }
+
+    .brand-title span {
+      color: var(--gold);
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .status-dot.offline {
+      background: var(--gold);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Верхний управляемый мини-баннер (Вариант А) */
+    .top-ad-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      height: 56px;
+      padding: 0 12px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: var(--banner-bg);
+      border: 1px solid var(--banner-border);
+      text-decoration: none;
+      color: var(--text);
+      transition: opacity 0.25s ease, transform 0.12s ease;
+      overflow: hidden;
+    }
+
+    .top-ad-banner.hidden {
+      display: none;
+    }
+
+    .top-ad-banner:active {
+      transform: scale(0.99);
+    }
+
+    .ad-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ad-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .ad-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .ad-texts {
+      min-width: 0;
+    }
+
+    .ad-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ad-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.22);
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .ad-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ad-subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .ad-arrow {
+      font-size: 14px;
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Список 10 валют */
+    .currency-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .currency-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .currency-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .currency-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      padding: 4px 6px 4px 2px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .currency-selector:active {
+      background: var(--surface-active);
+    }
+
+    .flag {
+      font-size: 27px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .code-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .chevron {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .currency-name {
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 112px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .input-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-width: 0;
+    }
+
+    .amount-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 21px;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      caret-color: var(--accent);
+    }
+
+    .amount-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.45;
+    }
+
+    .rate-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Нижний скрытый слот под Google AdMob (Вариант Б) */
+    #admob-banner-slot {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      height: calc(60px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    #admob-banner-slot.visible {
+      display: flex;
+    }
+
+    /* Модальное окно выбора валюты */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      background: var(--surface);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px calc(16px + var(--safe-bottom));
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-active);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .modal-item:hover, .modal-item:active {
+      background: var(--surface-hover);
+    }
+
+    .modal-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-item-code {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .modal-item-name {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-item-badge {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Шапка -->
+    <header class="header">
+      <div class="brand">
+        <img src="icon-512.png" alt="SASHADOOH" class="brand-logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">SASHADOOH <span>Exchange</span></div>
+          <div class="status-line">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="status-text">Загрузка курсов...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="clear-btn" class="icon-btn" title="Очистить сумму" aria-label="Очистить">✕</button>
+        <button id="refresh-btn" class="icon-btn" title="Обновить курсы" aria-label="Обновить">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+        <button id="theme-btn" class="icon-btn" title="Сменить тему" aria-label="Тема">☀️</button>
+      </div>
+    </header>
+
+    <!-- Верхний управляемый мини-баннер (Вариант А) -->
+    <a id="top-ad-banner" class="top-ad-banner" href="https://sashadooh.tilda.ws/linkinbio" target="_blank" rel="noopener noreferrer">
+      <div class="ad-left">
+        <div id="ad-icon" class="ad-icon">💱</div>
+        <div class="ad-texts">
+          <div class="ad-title-row">
+            <span id="ad-badge" class="ad-badge">Реклама</span>
+            <span id="ad-title" class="ad-title">Выгодный обмен валют</span>
+          </div>
+          <div id="ad-subtitle" class="ad-subtitle">Актуальные курсы без скрытых комиссий</div>
+        </div>
+      </div>
+      <div class="ad-arrow">↗</div>
+    </a>
+
+    <!-- Список 10 валют -->
+    <main id="currency-list" class="currency-list"></main>
+  </div>
+
+  <!-- Нижний скрытый контейнер под Google AdMob (Вариант Б: 320x50 / 320x60) -->
+  <div id="admob-banner-slot" aria-label="Рекламный блок">
+    <span>AdMob Banner (320×50)</span>
+  </div>
+
+  <!-- Модальное окно выбора валюты -->
+  <div id="currency-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">Выберите валюту</div>
+        <button id="close-modal-btn" class="close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <input id="currency-search" class="search-input" type="text" placeholder="Поиск: MDL, Евро, Доллар, Румыния..." autocomplete="off" />
+      <div id="modal-list" class="modal-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // НАСТРОЙКИ РЕКЛАМЫ (УПРАВЛЯЮТСЯ УДАЛЁННО ЧЕРЕЗ ads.json)
+    // =========================================================
+    const AD_CONFIG = {
+      REMOTE_ADS_URL: './ads.json', // URL файла управления верхним баннером
+      SHOW_TOP_BANNER: true,        // Показывать верхний мини-баннер (Вариант А)
+      SHOW_ADMOB_SLOT: false,       // Показывать нижний слот AdMob (Вариант Б)
+      ROTATION_SECONDS: 15,         // Интервал ротации баннеров в секундах
+      FALLBACK_BANNERS: [
+        {
+          badge: 'Реклама',
+          title: 'SASHADOOH — Ведущий и DJ 2в1',
+          subtitle: 'Свадьбы, юбилеи и корпоративы под ключ',
+          link: 'https://sashadooh.tilda.ws/linkinbio',
+          icon: '🎧'
+        }
+      ]
+    };
+
+    // =========================================================
+    // БАЗА ВАЛЮТ С ФЛАГАМИ
+    // =========================================================
+    const ALL_CURRENCIES = [
+      { code: 'MDL', name: 'Молдавский лей', flag: '🇲🇩' },
+      { code: 'EUR', name: 'Евро', flag: '🇪🇺' },
+      { code: 'USD', name: 'Доллар США', flag: '🇺🇸' },
+      { code: 'RON', name: 'Румынский лей', flag: '🇷🇴' },
+      { code: 'UAH', name: 'Украинская гривна', flag: '🇺🇦' },
+      { code: 'RUB', name: 'Российский рубль (RUR)', flag: '🇷🇺' },
+      { code: 'ILS', name: 'Израильский шекель', flag: '🇮🇱' },
+      { code: 'TRY', name: 'Турецкая лира', flag: '🇹🇷' },
+      { code: 'GBP', name: 'Британский фунт', flag: '🇬🇧' },
+      { code: 'CHF', name: 'Швейцарский франк', flag: '🇨🇭' },
+      { code: 'PLN', name: 'Польский злотый', flag: '🇵🇱' },
+      { code: 'BGN', name: 'Болгарский лев', flag: '🇧🇬' },
+      { code: 'CZK', name: 'Чешская крона', flag: '🇨🇿' },
+      { code: 'HUF', name: 'Венгерский форинт', flag: '🇭🇺' },
+      { code: 'AED', name: 'Дирхам ОАЭ', flag: '🇦🇪' },
+      { code: 'CAD', name: 'Канадский доллар', flag: '🇨🇦' },
+      { code: 'AUD', name: 'Австралийский доллар', flag: '🇦🇺' },
+      { code: 'JPY', name: 'Японская иена', flag: '🇯🇵' },
+      { code: 'CNY', name: 'Китайский юань', flag: '🇨🇳' },
+      { code: 'KZT', name: 'Казахстанский тенге', flag: '🇰🇿' },
+      { code: 'GEL', name: 'Грузинский лари', flag: '🇬🇪' },
+      { code: 'AMD', name: 'Армянский драм', flag: '🇦🇲' },
+      { code: 'BYN', name: 'Белорусский рубль', flag: '🇧🇾' },
+      { code: 'SEK', name: 'Шведская крона', flag: '🇸🇪' },
+      { code: 'NOK', name: 'Норвежская крона', flag: '🇳🇴' },
+      { code: 'DKK', name: 'Датская крона', flag: '🇩🇰' },
+      { code: 'RSD', name: 'Сербский динар', flag: '🇷🇸' },
+      { code: 'EGP', name: 'Египетский фунт', flag: '🇪🇬' },
+      { code: 'THB', name: 'Тайский бат', flag: '🇹🇭' },
+      { code: 'KRW', name: 'Южнокорейская вона', flag: '🇰🇷' }
+    ];
+
+    const DEFAULT_SELECTED = ['MDL', 'EUR', 'USD', 'RON', 'UAH', 'RUB', 'ILS', 'TRY', 'GBP', 'CHF'];
+
+    // Резервные курсы на случай самого первого запуска без интернета (база USD)
+    const FALLBACK_RATES = {
+      USD: 1, MDL: 17.85, EUR: 0.92, RON: 4.58, UAH: 41.4,
+      RUB: 96.5, ILS: 3.72, TRY: 34.8, GBP: 0.79, CHF: 0.88,
+      PLN: 4.02, BGN: 1.80, CZK: 23.4, HUF: 376, AED: 3.67,
+      CAD: 1.39, AUD: 1.53, JPY: 153.2, CNY: 7.24, KZT: 495,
+      GEL: 2.73, AMD: 388, BYN: 3.28, SEK: 10.7, NOK: 11.0,
+      DKK: 6.86, RSD: 107.8, EGP: 49.3, THB: 34.4, KRW: 1395
+    };
+
+    const STORAGE_KEYS = {
+      SELECTED: 'sd_ex_selected_v1',
+      RATES: 'sd_ex_rates_v1',
+      UPDATED: 'sd_ex_updated_v1',
+      BASE_CODE: 'sd_ex_base_code_v1',
+      BASE_AMOUNT: 'sd_ex_base_amount_v1',
+      THEME: 'sd_ex_theme_v1',
+      ADS_CACHE: 'sd_ex_ads_cache_v1'
+    };
+
+    let selectedCodes = JSON.parse(localStorage.getItem(STORAGE_KEYS.SELECTED) || 'null') || [...DEFAULT_SELECTED];
+    let rates = JSON.parse(localStorage.getItem(STORAGE_KEYS.RATES) || 'null') || { ...FALLBACK_RATES };
+    let lastUpdated = localStorage.getItem(STORAGE_KEYS.UPDATED) || null;
+    let activeCode = localStorage.getItem(STORAGE_KEYS.BASE_CODE) || 'EUR';
+    let activeAmount = parseFloat(localStorage.getItem(STORAGE_KEYS.BASE_AMOUNT)) || 100;
+    let editingSlotIndex = null;
+
+    // Элементы DOM
+    const listEl = document.getElementById('currency-list');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const themeBtn = document.getElementById('theme-btn');
+    const modalEl = document.getElementById('currency-modal');
+    const modalListEl = document.getElementById('modal-list');
+    const searchInput = document.getElementById('currency-search');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+
+    function getCurrencyInfo(code) {
+      return ALL_CURRENCIES.find((c) => c.code === code) || { code, name: code, flag: '🏳️' };
+    }
+
+    function formatNumber(val) {
+      if (!val || isNaN(val)) return '';
+      if (val >= 1000) {
+        return val.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+      }
+      if (val >= 1) {
+        return Number(val.toFixed(2)).toString();
+      }
+      return Number(val.toFixed(4)).toString();
+    }
+
+    function convert(amount, fromCode, toCode) {
+      if (!amount || isNaN(amount)) return 0;
+      const fromRate = rates[fromCode] || 1;
+      const toRate = rates[toCode] || 1;
+      return (amount / fromRate) * toRate;
+    }
+
+    // Отрисовка 10 строк валют
+    function renderCurrencyRows() {
+      listEl.innerHTML = '';
+
+      selectedCodes.forEach((code, index) => {
+        const info = getCurrencyInfo(code);
+        const isActive = code === activeCode;
+
+        const card = document.createElement('div');
+        card.className = 'currency-card' + (isActive ? ' active' : '');
+        card.dataset.code = code;
+
+        const oneUnitCross = convert(1, code, activeCode === code ? (selectedCodes[0] === code ? selectedCodes[1] : selectedCodes[0]) : activeCode);
+        const refCode = activeCode === code ? (selectedCodes[0] === code ? selectedCodes[1] : selectedCodes[0]) : activeCode;
+
+        const selectorBtn = document.createElement('button');
+        selectorBtn.type = 'button';
+        selectorBtn.className = 'currency-selector';
+        selectorBtn.innerHTML = `
+          <span class="flag">${info.flag}</span>
+          <span class="code-wrap">
+            <span class="code-row">${info.code === 'RUB' ? 'RUR' : info.code} <span class="chevron">▼</span></span>
+            <span class="currency-name">${info.name}</span>
+          </span>
+        `;
+        selectorBtn.addEventListener('click', () => openCurrencyModal(index));
+
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'input-wrap';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'decimal';
+        input.className = 'amount-input';
+        input.placeholder = '0';
+        input.dataset.code = code;
+
+        const calculated = isActive ? activeAmount : convert(activeAmount, activeCode, code);
+        input.value = activeAmount > 0 ? formatNumber(calculated) : '';
+
+        const hint = document.createElement('div');
+        hint.className = 'rate-hint';
+        hint.textContent = `1 ${info.code === 'RUB' ? 'RUR' : info.code} = ${formatNumber(oneUnitCross)} ${refCode === 'RUB' ? 'RUR' : refCode}`;
+
+        input.addEventListener('focus', () => {
+          activeCode = code;
+          localStorage.setItem(STORAGE_KEYS.BASE_CODE, activeCode);
+          document.querySelectorAll('.currency-card').forEach((c) => {
+            c.classList.toggle('active', c.dataset.code === code);
+          });
+          // Показываем чистое число без пробелов при редактировании
+          const rawVal = isActive ? activeAmount : convert(activeAmount, activeCode, code);
+          if (rawVal > 0) {
+            input.value = Number(rawVal.toFixed(2)).toString();
+          }
+          setTimeout(() => input.select(), 10);
+        });
+
+        input.addEventListener('input', (e) => {
+          const cleaned = e.target.value.replace(',', '.').replace(/[^0-9.]/g, '');
+          const parts = cleaned.split('.');
+          const normalized = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
+          e.target.value = normalized;
+
+          activeCode = code;
+          activeAmount = parseFloat(normalized) || 0;
+          localStorage.setItem(STORAGE_KEYS.BASE_CODE, activeCode);
+          localStorage.setItem(STORAGE_KEYS.BASE_AMOUNT, String(activeAmount));
+
+          updateOtherInputs(code);
+        });
+
+        input.addEventListener('blur', () => {
+          if (activeAmount > 0 && code === activeCode) {
+            input.value = formatNumber(activeAmount);
+          }
+        });
+
+        inputWrap.appendChild(input);
+        inputWrap.appendChild(hint);
+
+        card.appendChild(selectorBtn);
+        card.appendChild(inputWrap);
+        listEl.appendChild(card);
+      });
+    }
+
+    function updateOtherInputs(sourceCode) {
+      document.querySelectorAll('.amount-input').forEach((inp) => {
+        const targetCode = inp.dataset.code;
+        if (targetCode !== sourceCode) {
+          const val = convert(activeAmount, sourceCode, targetCode);
+          inp.value = activeAmount > 0 ? formatNumber(val) : '';
+        }
+      });
+    }
+
+    // Модальное окно выбора валюты
+    function openCurrencyModal(slotIndex) {
+      editingSlotIndex = slotIndex;
+      searchInput.value = '';
+      renderModalList('');
+      modalEl.classList.add('open');
+      setTimeout(() => searchInput.focus(), 80);
+    }
+
+    function closeCurrencyModal() {
+      modalEl.classList.remove('open');
+      editingSlotIndex = null;
+    }
+
+    function renderModalList(query) {
+      const q = query.trim().toLowerCase();
+      modalListEl.innerHTML = '';
+
+      const filtered = ALL_CURRENCIES.filter((c) =>
+        c.code.toLowerCase().includes(q) ||
+        (c.code === 'RUB' && 'rur'.includes(q)) ||
+        c.name.toLowerCase().includes(q)
+      );
+
+      filtered.forEach((c) => {
+        const alreadyInList = selectedCodes.includes(c.code);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'modal-item';
+        btn.innerHTML = `
+          <div class="modal-item-left">
+            <span class="flag">${c.flag}</span>
+            <div>
+              <div class="modal-item-code">${c.code === 'RUB' ? 'RUR / RUB' : c.code}</div>
+              <div class="modal-item-name">${c.name}</div>
+            </div>
+          </div>
+          ${alreadyInList ? '<span class="modal-item-badge">В списке</span>' : ''}
+        `;
+
+        btn.addEventListener('click', () => {
+          if (editingSlotIndex === null) return;
+          const existingIdx = selectedCodes.indexOf(c.code);
+          if (existingIdx !== -1 && existingIdx !== editingSlotIndex) {
+            // Меняем местами, если валюта уже есть в списке
+            const temp = selectedCodes[editingSlotIndex];
+            selectedCodes[editingSlotIndex] = c.code;
+            selectedCodes[existingIdx] = temp;
+          } else {
+            selectedCodes[editingSlotIndex] = c.code;
+          }
+
+          if (!selectedCodes.includes(activeCode)) {
+            activeCode = selectedCodes[0];
+          }
+
+          localStorage.setItem(STORAGE_KEYS.SELECTED, JSON.stringify(selectedCodes));
+          closeCurrencyModal();
+          renderCurrencyRows();
+        });
+
+        modalListEl.appendChild(btn);
+      });
+    }
+
+    searchInput.addEventListener('input', (e) => renderModalList(e.target.value));
+    closeModalBtn.addEventListener('click', closeCurrencyModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeCurrencyModal();
+    });
+
+    // Загрузка свежих курсов с сохранением в офлайн-кэш
+    async function fetchRates() {
+      refreshBtn.classList.add('spinning');
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        if (data && data.rates) {
+          rates = { ...FALLBACK_RATES, ...data.rates };
+          const now = new Date();
+          lastUpdated = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          localStorage.setItem(STORAGE_KEYS.RATES, JSON.stringify(rates));
+          localStorage.setItem(STORAGE_KEYS.UPDATED, lastUpdated);
+          setStatus(true);
+          renderCurrencyRows();
+        }
+      } catch (err) {
+        setStatus(false);
+      } finally {
+        setTimeout(() => refreshBtn.classList.remove('spinning'), 400);
+      }
+    }
+
+    function setStatus(isOnline) {
+      if (isOnline && navigator.onLine) {
+        statusDot.classList.remove('offline');
+        statusText.textContent = lastUpdated ? `Онлайн • ${lastUpdated}` : 'Курсы актуальны';
+      } else {
+        statusDot.classList.add('offline');
+        statusText.textContent = lastUpdated ? `Офлайн • кэш от ${lastUpdated}` : 'Офлайн-режим';
+      }
+    }
+
+    // Управление верхним мини-баннером и нижним слотом AdMob
+    let activeBanners = [...AD_CONFIG.FALLBACK_BANNERS];
+    let currentBannerIdx = 0;
+    let bannerTimer = null;
+
+    function renderTopBanner(index) {
+      const bannerEl = document.getElementById('top-ad-banner');
+      if (!AD_CONFIG.SHOW_TOP_BANNER || !activeBanners.length) {
+        bannerEl.classList.add('hidden');
+        return;
+      }
+
+      const item = activeBanners[index % activeBanners.length];
+      bannerEl.classList.remove('hidden');
+      bannerEl.href = item.link || '#';
+      document.getElementById('ad-badge').textContent = item.badge || 'Реклама';
+      document.getElementById('ad-title').textContent = item.title || '';
+      document.getElementById('ad-subtitle').textContent = item.subtitle || '';
+
+      const iconWrap = document.getElementById('ad-icon');
+      if (item.imageUrl) {
+        iconWrap.innerHTML = `<img src="${item.imageUrl}" alt="" />`;
+      } else {
+        iconWrap.textContent = item.icon || '💱';
+      }
+    }
+
+    async function initAds() {
+      // Нижний слот AdMob
+      const admobSlot = document.getElementById('admob-banner-slot');
+      if (AD_CONFIG.SHOW_ADMOB_SLOT) {
+        admobSlot.classList.add('visible');
+        document.body.classList.add('has-admob');
+      }
+
+      // Загружаем сохранённый кэш рекламы, если есть
+      const cachedAds = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADS_CACHE) || 'null');
+      if (cachedAds && Array.isArray(cachedAds.banners) && cachedAds.banners.length) {
+        activeBanners = cachedAds.banners;
+      }
+      renderTopBanner(0);
+
+      // Пробуем подтянуть свежий ads.json с сервера
+      try {
+        const res = await fetch(AD_CONFIG.REMOTE_ADS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const remoteData = await res.json();
+          if (remoteData.enabled === false) {
+            document.getElementById('top-ad-banner').classList.add('hidden');
+            return;
+          }
+          if (Array.isArray(remoteData.banners) && remoteData.banners.length) {
+            activeBanners = remoteData.banners;
+            localStorage.setItem(STORAGE_KEYS.ADS_CACHE, JSON.stringify(remoteData));
+            renderTopBanner(0);
+          }
+          const sec = remoteData.rotationSeconds || AD_CONFIG.ROTATION_SECONDS;
+          startBannerRotation(sec);
+          return;
+        }
+      } catch (e) {
+        // Остаёмся на кэше или резервном баннере
+      }
+      startBannerRotation(AD_CONFIG.ROTATION_SECONDS);
+    }
+
+    function startBannerRotation(seconds) {
+      if (bannerTimer) clearInterval(bannerTimer);
+      if (activeBanners.length <= 1) return;
+      bannerTimer = setInterval(() => {
+        currentBannerIdx = (currentBannerIdx + 1) % activeBanners.length;
+        renderTopBanner(currentBannerIdx);
+      }, (seconds || 15) * 1000);
+    }
+
+    // Кнопки управления
+    clearBtn.addEventListener('click', () => {
+      activeAmount = 0;
+      localStorage.setItem(STORAGE_KEYS.BASE_AMOUNT, '0');
+      renderCurrencyRows();
+      const activeInput = document.querySelector(`.amount-input[data-code="${activeCode}"]`);
+      if (activeInput) activeInput.focus();
+    });
+
+    refreshBtn.addEventListener('click', fetchRates);
+
+    function applyTheme(theme) {
+      const isLight = theme === 'light';
+      document.body.classList.toggle('light', isLight);
+      themeBtn.textContent = isLight ? '🌙' : '☀️';
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', isLight ? '#f1f5f9' : '#090d16');
+    }
+
+    themeBtn.addEventListener('click', () => {
+      const next = document.body.classList.contains('light') ? 'dark' : 'light';
+      localStorage.setItem(STORAGE_KEYS.THEME, next);
+      applyTheme(next);
+    });
+
+    window.addEventListener('online', () => fetchRates());
+    window.addEventListener('offline', () => setStatus(false));
+
+    // Регистрация Service Worker для офлайн-работы PWA/APK
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Старт приложения
+    applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark');
+    renderCurrencyRows();
+    setStatus(navigator.onLine);
+    fetchRates();
+    initAds();
+  </script>
+</body>
+</html>

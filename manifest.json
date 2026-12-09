@@ -1,0 +1,18 @@
+{
+  "name": "SASHADOOH Exchange",
+  "short_name": "SD Exchange",
+  "description": "Быстрый конвертер валют с офлайн-режимом",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
