@@ -84,13 +84,14 @@
       align-items: center;
       justify-content: space-between;
       padding: 4px 2px 12px;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -104,10 +105,13 @@
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-title span {
@@ -118,7 +122,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -138,13 +142,14 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -152,7 +157,8 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 16px;
+      font-size: 15px;
+      font-weight: 700;
       transition: transform 0.12s, background 0.15s;
     }
 
@@ -377,7 +383,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Нижний скрытый слот под Google AdMob (Вариант Б) */
+    /* Нижний скрытый слот под Google AdMob (Вариант Б: 320x50 / 320x60) */
     #admob-banner-slot {
       position: fixed;
       left: 50%;
@@ -401,7 +407,7 @@
       display: flex;
     }
 
-    /* Модальное окно выбора валюты */
+    /* Модальные шторки (выбор валюты и справка) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -427,7 +433,7 @@
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 16px 16px calc(16px + var(--safe-bottom));
+      padding: 16px 16px calc(18px + var(--safe-bottom));
       animation: slideUp 0.2s ease-out;
     }
 
@@ -520,6 +526,59 @@
       color: var(--accent);
       font-weight: 600;
     }
+
+    /* Стили компактной памятки */
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .guide-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .guide-emoji {
+      font-size: 19px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .guide-text strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .guide-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      display: block;
+    }
+
+    .guide-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .guide-footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
@@ -540,7 +599,7 @@
       <div class="header-actions">
         <button id="clear-btn" class="icon-btn" title="Очистить сумму" aria-label="Очистить">✕</button>
         <button id="refresh-btn" class="icon-btn" title="Обновить курсы" aria-label="Обновить">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
             <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
@@ -548,6 +607,7 @@
           </svg>
         </button>
         <button id="theme-btn" class="icon-btn" title="Сменить тему" aria-label="Тема">☀️</button>
+        <button id="help-btn" class="icon-btn" title="Как пользоваться" aria-label="Справка">?</button>
       </div>
     </header>
 
@@ -584,6 +644,50 @@
       </div>
       <input id="currency-search" class="search-input" type="text" placeholder="Поиск: MDL, Евро, Доллар, Румыния..." autocomplete="off" />
       <div id="modal-list" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно краткой справки -->
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">Как пользоваться</div>
+        <button id="close-help-btn" class="close-btn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="guide-list">
+        <div class="guide-item">
+          <div class="guide-emoji">⚡</div>
+          <div class="guide-text">
+            <strong>Мгновенный пересчёт</strong>
+            <span>Нажмите на сумму в любой из 10 строк и введите число — остальные 9 валют пересчитаются автоматически.</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-emoji">🌍</div>
+          <div class="guide-text">
+            <strong>Замена любой валюты</strong>
+            <span>Нажмите на флаг или код валюты слева (например, MDL или EUR), чтобы выбрать другую из 30+ мировых валют.</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-emoji">✈️</div>
+          <div class="guide-text">
+            <strong>Работа без интернета</strong>
+            <span>Курсы сохраняются в память телефона. В поездке или роуминге конвертер продолжит считать по последнему загруженному курсу.</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-emoji">🎛️</div>
+          <div class="guide-text">
+            <strong>Быстрые кнопки сверху</strong>
+            <span>«✕» очищает сумму, «↻» обновляет курсы вручную, а «☀️/🌙» переключает тёмную и светлую тему.</span>
+          </div>
+        </div>
+      </div>
+      <div class="guide-footer">
+        <span>SASHADOOH Exchange v1.0</span>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Конфиденциальность</a>
+      </div>
     </div>
   </div>
 
@@ -645,7 +749,6 @@
 
     const DEFAULT_SELECTED = ['MDL', 'EUR', 'USD', 'RON', 'UAH', 'RUB', 'ILS', 'TRY', 'GBP', 'CHF'];
 
-    // Резервные курсы на случай самого первого запуска без интернета (база USD)
     const FALLBACK_RATES = {
       USD: 1, MDL: 17.85, EUR: 0.92, RON: 4.58, UAH: 41.4,
       RUB: 96.5, ILS: 3.72, TRY: 34.8, GBP: 0.79, CHF: 0.88,
@@ -679,10 +782,13 @@
     const refreshBtn = document.getElementById('refresh-btn');
     const clearBtn = document.getElementById('clear-btn');
     const themeBtn = document.getElementById('theme-btn');
+    const helpBtn = document.getElementById('help-btn');
     const modalEl = document.getElementById('currency-modal');
     const modalListEl = document.getElementById('modal-list');
     const searchInput = document.getElementById('currency-search');
     const closeModalBtn = document.getElementById('close-modal-btn');
+    const helpModalEl = document.getElementById('help-modal');
+    const closeHelpBtn = document.getElementById('close-help-btn');
 
     function getCurrencyInfo(code) {
       return ALL_CURRENCIES.find((c) => c.code === code) || { code, name: code, flag: '🏳️' };
@@ -706,7 +812,6 @@
       return (amount / fromRate) * toRate;
     }
 
-    // Отрисовка 10 строк валют
     function renderCurrencyRows() {
       listEl.innerHTML = '';
 
@@ -756,7 +861,6 @@
           document.querySelectorAll('.currency-card').forEach((c) => {
             c.classList.toggle('active', c.dataset.code === code);
           });
-          // Показываем чистое число без пробелов при редактировании
           const rawVal = isActive ? activeAmount : convert(activeAmount, activeCode, code);
           if (rawVal > 0) {
             input.value = Number(rawVal.toFixed(2)).toString();
@@ -847,7 +951,6 @@
           if (editingSlotIndex === null) return;
           const existingIdx = selectedCodes.indexOf(c.code);
           if (existingIdx !== -1 && existingIdx !== editingSlotIndex) {
-            // Меняем местами, если валюта уже есть в списке
             const temp = selectedCodes[editingSlotIndex];
             selectedCodes[editingSlotIndex] = c.code;
             selectedCodes[existingIdx] = temp;
@@ -872,6 +975,13 @@
     closeModalBtn.addEventListener('click', closeCurrencyModal);
     modalEl.addEventListener('click', (e) => {
       if (e.target === modalEl) closeCurrencyModal();
+    });
+
+    // Модальное окно справки
+    helpBtn.addEventListener('click', () => helpModalEl.classList.add('open'));
+    closeHelpBtn.addEventListener('click', () => helpModalEl.classList.remove('open'));
+    helpModalEl.addEventListener('click', (e) => {
+      if (e.target === helpModalEl) helpModalEl.classList.remove('open');
     });
 
     // Загрузка свежих курсов с сохранением в офлайн-кэш
@@ -935,21 +1045,18 @@
     }
 
     async function initAds() {
-      // Нижний слот AdMob
       const admobSlot = document.getElementById('admob-banner-slot');
       if (AD_CONFIG.SHOW_ADMOB_SLOT) {
         admobSlot.classList.add('visible');
         document.body.classList.add('has-admob');
       }
 
-      // Загружаем сохранённый кэш рекламы, если есть
       const cachedAds = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADS_CACHE) || 'null');
       if (cachedAds && Array.isArray(cachedAds.banners) && cachedAds.banners.length) {
         activeBanners = cachedAds.banners;
       }
       renderTopBanner(0);
 
-      // Пробуем подтянуть свежий ads.json с сервера
       try {
         const res = await fetch(AD_CONFIG.REMOTE_ADS_URL + '?t=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
@@ -967,9 +1074,7 @@
           startBannerRotation(sec);
           return;
         }
-      } catch (e) {
-        // Остаёмся на кэше или резервном баннере
-      }
+      } catch (e) {}
       startBannerRotation(AD_CONFIG.ROTATION_SECONDS);
     }
 
@@ -982,7 +1087,6 @@
       }, (seconds || 15) * 1000);
     }
 
-    // Кнопки управления
     clearBtn.addEventListener('click', () => {
       activeAmount = 0;
       localStorage.setItem(STORAGE_KEYS.BASE_AMOUNT, '0');
@@ -1009,14 +1113,12 @@
     window.addEventListener('online', () => fetchRates());
     window.addEventListener('offline', () => setStatus(false));
 
-    // Регистрация Service Worker для офлайн-работы PWA/APK
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    // Старт приложения
     applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark');
     renderCurrencyRows();
     setStatus(navigator.onLine);
